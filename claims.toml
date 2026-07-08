@@ -1,0 +1,48 @@
+# Machine-checkable claims for gangdeadlock. Each maps to an assertion in
+# tools/verify.py, recomputed from results/runs.jsonl independently of src/analyze.
+
+[env]
+cluster = "minikube single-node (real kube scheduler)"
+gpu = "fake integer extended resource example.com/gpu = 4 (node-status patch; pause pods; no GPU compute)"
+node_gpus = 4
+
+[[claim]]
+id = "P1"
+name = "multi-pod gangs deadlock"
+statement = "Two 3-pod gangs (1 GPU/pod) split the pool 2/2, hold all 4 GPUs, complete zero gangs, leave one pod of each gang Pending, and the state is stable -- a permanent deadlock."
+gang_size = 3
+running_per_job = { a = 2, b = 2 }
+gpus_held = 4
+fully_scheduled_gangs = 0
+pending_count = 2
+stable = true
+held = true
+
+[[claim]]
+id = "P2"
+name = "atomic pods make progress"
+statement = "With each job a single 3-GPU pod, exactly one job runs (3 GPUs) and the other is Pending; one gang is complete, no deadlock."
+running_jobs = 1
+pending_count = 1
+fully_scheduled_gangs = 1
+held = true
+
+[[claim]]
+id = "P3"
+name = "no gang primitive"
+statement = "None of the server's 62 API resource rows name a gang/podgroup/coscheduling/queue object -- the Pod is the only atomic scheduling unit."
+api_type_rows = 62
+gang_types = 0
+held = true
+
+[[claim]]
+id = "P4"
+name = "gang-blindness strands GPUs"
+statement = "The multi-pod model holds more GPUs (4 > 3) and completes fewer gangs (0 < 1) than the atomic model, stranding all 4 GPUs vs 0."
+multi_gpus_held = 4
+multi_gpus_stranded = 4
+multi_gangs_scheduled = 0
+atomic_gpus_held = 3
+atomic_gpus_stranded = 0
+atomic_gangs_scheduled = 1
+held = true
