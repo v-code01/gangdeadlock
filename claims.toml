@@ -8,8 +8,8 @@ node_gpus = 4
 
 [[claim]]
 id = "P1"
-name = "multi-pod gangs deadlock"
-statement = "Two 3-pod gangs (1 GPU/pod) split the pool 2/2, hold all 4 GPUs, complete zero gangs, leave one pod of each gang Pending, and the state is stable -- a permanent deadlock."
+name = "multi-pod gangs deadlock (permitted worst case)"
+statement = "In the (2,2) split (constructed deterministically via interleaving, one of the splits per-Pod admission permits), two 3-pod gangs hold all 4 GPUs, complete zero gangs, leave one pod of each gang Pending, and the state is stable -- a permanent deadlock the scheduler neither prevents nor resolves."
 gang_size = 3
 running_per_job = { a = 2, b = 2 }
 gpus_held = 4
@@ -37,8 +37,8 @@ held = true
 
 [[claim]]
 id = "P4"
-name = "gang-blindness strands GPUs"
-statement = "The multi-pod model holds more GPUs (4 > 3) and completes fewer gangs (0 < 1) than the atomic model, stranding all 4 GPUs vs 0."
+name = "guarantee vs exposure"
+statement = "Multi-pod's worst case holds more GPUs (4 > 3) and completes fewer gangs (0 < 1) than atomic's worst case, stranding all 4 GPUs vs 0 -- atomic always runs one gang regardless of arrival order, multi-pod is exposed to a 0-gang deadlock."
 multi_gpus_held = 4
 multi_gpus_stranded = 4
 multi_gangs_scheduled = 0

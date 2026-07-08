@@ -50,8 +50,20 @@ Reviewed against PREREG.md and the factory rigor bar before publish.
   on mismatch. VERIFY OK.
 - Gate green: ruff, mypy --strict, pytest (7), pure-ASCII, no env leak, verify.
 
+## Pre-ship review framing tightening
+
+The review noted that the (2,2) deadlock is the worst case per-Pod admission *permits*
+(the split could also be (3,1), where one gang runs), and that a flat "gangs deadlock"
+headline could read as inevitable. The disclosure already existed in Reproduce and
+this file, but the top-line framing was tightened to **guarantee vs. exposure**: the
+README title, intro, P1/P2 rows, and P4 now state that atomic's worst case still runs
+one gang regardless of arrival order, while the multi-pod model is *exposed* to a
+0-gang deadlock the scheduler offers no primitive to prevent or resolve. This is
+legitimate worst-case methodology (a constructed worst case, labelled as such at the
+top, not only in Reproduce). No numbers changed.
+
 ## Verdict
 
-SHIP. All four pre-registered predictions held; the headline (P4, gang-blindness
-strands more GPUs to complete fewer gangs) is a clean, deterministic contrast between
-the multi-pod deadlock and the atomic escape on the same cluster.
+SHIP. All four pre-registered predictions held; the headline (P4) is the airtight
+asymmetry -- atomic guarantees one running gang, multi-pod is exposed to a 0-gang
+deadlock -- measured as a clean deterministic contrast on the same cluster.
